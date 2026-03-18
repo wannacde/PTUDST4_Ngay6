@@ -5,6 +5,9 @@ let bcrypt = require('bcrypt')
 let jwt = require('jsonwebtoken')
 let fs = require('fs');
 const { CheckLogin } = require("../utils/authHandler");
+const { ChangePasswordValidator, validatedResult } = require('../utils/validateHandler');
+
+const PRIVATE_KEY = fs.readFileSync(__dirname + '/../private.key', 'utf8');
 
 router.post('/register', async function (req, res, next) {
     try {
@@ -39,7 +42,8 @@ router.post('/login', async function (req, res, next) {
             await user.save()
             let token = jwt.sign({
                 id: user._id
-            }, 'secret', {
+            }, PRIVATE_KEY, {
+                algorithm: 'RS256',
                 expiresIn: '1h'
             })
             res.send(token)
@@ -65,6 +69,25 @@ router.get('/me',CheckLogin,function(req,res,next){
     res.send(req.user)
 })
 
-
+router.post('/change-password', CheckLogin, ChangePasswordValidator, validatedResult, async function (req, res, next) {
+    try {
+        let { oldPassword, newPassword } = req.body;
+        let user = req.user;
+        if (!bcrypt.compareSync(oldPassword, user.password)) {
+            return res.status(400).send({
+                message: "Mat khau cu khong dung"
+            })
+        }
+        user.password = newPassword;
+        await user.save();
+        res.send({
+            message: "Doi mat khau thanh cong"
+        })
+    } catch (error) {
+        res.status(500).send({
+            message: error.message
+        })
+    }
+})
 
 module.exports = router;

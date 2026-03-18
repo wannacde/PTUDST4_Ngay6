@@ -29,6 +29,16 @@ module.exports = {
         }).isURL().withMessage("URL sai dinh dang"),
         body("role").notEmpty().withMessage("role khong duoc de trong").bail().isMongoId().withMessage("role khong hop le")
     ],
+    ChangePasswordValidator: [
+        body('oldPassword').notEmpty().withMessage("oldPassword khong duoc rong"),
+        body('newPassword').notEmpty().withMessage("newPassword khong duoc rong").bail().isStrongPassword({
+            minLength: 8,
+            minLowercase: 1,
+            minNumbers: 1,
+            minSymbols: 1,
+            minUppercase: 1
+        }).withMessage("newPassword it nhat 8 ki tu trong do co it nhat 1 ki tu dac biet, 1 ki tu in hoa, 1 ki tu thuong, 1 ki tu so"),
+    ],
     ModifyAnUser: [
         body('username').isEmpty().withMessage("khong duoc thay doi username"),
         body('email').isEmpty().withMessage("email khong thay doi"),
